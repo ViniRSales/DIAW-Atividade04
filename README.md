@@ -153,15 +153,23 @@ cp .env.example .env   # no Windows (PowerShell): Copy-Item .env.example .env
 
 1. Crie uma conta e um **cluster gratuito (free tier)** em
    [mongodb.com/atlas](https://www.mongodb.com/atlas).
-2. Em **Database Access**, crie um usuário e senha.
+2. Em **Database Access**, crie um usuário e senha. Use uma senha só com letras
+   e números: caracteres como `@ : / ? # %` quebram a connection string.
 3. Em **Network Access**, libere o seu IP (ou `0.0.0.0/0` para testes).
-4. Em **Database → Connect → Drivers**, copie a connection string e coloque no
-   `backend/.env`:
+4. Em **Database → Connect → Drivers**, copie o endereço do cluster (a parte
+   depois do `@`) e preencha o `backend/.env`, **sem aspas**:
 
 ```properties
-MONGODB_URI=mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/?retryWrites=true&w=majority
+MONGODB_USERNAME=<usuario>
+MONGODB_PASSWORD=<senha>
+MONGODB_URI=mongodb+srv://${MONGODB_USERNAME}:${MONGODB_PASSWORD}@<cluster>.mongodb.net/
 MONGODB_DATABASE=pokedex
 ```
+
+O Spring substitui `${MONGODB_USERNAME}` e `${MONGODB_PASSWORD}` ao iniciar.
+Também funciona colar a connection string completa em `MONGODB_URI`. Em
+ferramentas como Compass ou `mongosh`, use sempre a URI completa, porque elas
+não entendem `${...}`.
 
 ### Opção 2 — MongoDB local via Docker
 
