@@ -236,21 +236,23 @@ npm run preview   # serve o build de produção localmente
 ### Cadastro, edição e exclusão (Atividade 04)
 
 - ➕ Botão **"Novo Pokémon"** abre um formulário (modal) com ID, nome, os 6
-  atributos e seleção de **1 ou 2 tipos**.
+  atributos e seleção de **até 2 tipos** (zero é aceito, como o Mew, que não
+  tem tipo no `Script_Pokedex.sql`).
 - ✏️ Botão **"Editar"** nos detalhes reaproveita o mesmo formulário (o ID não muda).
 - 🗑️ Botão **"Excluir"** nos detalhes, com **confirmação** antes de apagar.
 - Após cada operação, a lista é recarregada a partir da API.
 - As mensagens de validação do backend são exibidas por campo no formulário.
 
-> Pokémon com ID acima de 151 não têm arte na PokéAPI e caem no sprite de
-> fallback.
+> As imagens vêm da PokéAPI pelo número do Pokémon (arte oficial e, se ela
+> falhar, o sprite pixelado). Um Pokémon cadastrado com um número que não exista
+> na PokéAPI fica sem imagem.
 
 ---
 
 ## 🧰 Tecnologias
 
 **Frontend:** React 18, Vite 5, Tailwind CSS 4.
-**Backend:** Java 17, Spring Boot 3, Spring Web, Spring Data MongoDB, Bean Validation.
+**Backend:** Java 17, Spring Boot 4, Spring Web, Spring Data MongoDB, Bean Validation.
 **Banco:** MongoDB (Atlas ou local via Docker).
 
 ---

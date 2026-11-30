@@ -102,9 +102,8 @@ function PokemonForm({ pokemon, availableTypes, onSubmit, onClose }) {
       }
     });
 
-    if (form.typeNames.length < 1) {
-      next.types = 'Selecione 1 ou 2 tipos.';
-    }
+    // Tipos: de 0 a 2, como no backend. Zero é permitido porque o Mew não tem
+    // tipo no Script_Pokedex.sql; o limite de 2 já é garantido em toggleType.
     return next;
   }
 
@@ -239,7 +238,7 @@ function PokemonForm({ pokemon, availableTypes, onSubmit, onClose }) {
         <h3 className="mt-5 mb-2.5 text-[0.9rem] font-bold tracking-[0.6px] text-muted uppercase">
           Tipos{' '}
           <span className="font-semibold normal-case">
-            (1 ou 2) — {form.typeNames.length} selecionado(s)
+            (até 2) — {form.typeNames.length} selecionado(s)
           </span>
         </h3>
         <div className="flex flex-wrap gap-2">
