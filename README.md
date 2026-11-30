@@ -33,6 +33,8 @@ exclusão** de Pokémon, com as alterações persistidas no banco pela API.
 pokedex/
 ├── frontend/              # ⚛️ React + Vite (consome a API)
 ├── backend/               # ☕ Spring Boot + Spring Data MongoDB
+├── scripts/               # 🛠️ run-backend.mjs (usado pelo npm run dev da raiz)
+├── package.json           # ▶️ atalho: sobe backend e frontend juntos
 ├── Script_Pokedex.sql     # 🗄️ fonte dos dados (carga inicial)
 └── README.md
 ```
@@ -211,6 +213,27 @@ Abra o endereço indicado no terminal (por padrão `http://localhost:5173/`).
 de `/api` para `http://localhost:8080` (veja `vite.config.js`), então não é
 preciso configurar nada. Para apontar para outro backend (ex.: em produção),
 defina `VITE_API_URL` em `frontend/.env` (veja `frontend/.env.example`).
+
+### Atalho: backend e frontend juntos
+
+Em vez de abrir dois terminais, é possível subir os dois com um só comando, a
+partir da **raiz do repositório** (os mesmos pré-requisitos acima):
+
+```bash
+npm install                    # só na primeira vez (instala o concurrently)
+npm install --prefix frontend  # só na primeira vez (dependências do frontend)
+npm run dev
+```
+
+O `package.json` da raiz usa o [`concurrently`](https://www.npmjs.com/package/concurrently)
+para rodar os dois processos no mesmo terminal, com o log identificado por
+`[back]` e `[front]`. O backend é iniciado pelo `scripts/run-backend.mjs`, que
+escolhe `mvnw.cmd` (Windows) ou `./mvnw` (Mac/Linux). **Ctrl+C** encerra os
+dois, e se um deles falhar o outro também é encerrado.
+
+> O Vite fica pronto em cerca de 1 segundo e o Spring Boot leva alguns a mais.
+> Se a página abrir antes da API, aparece a tela de erro: basta clicar em
+> **Tentar novamente**.
 
 ### Outros comandos do frontend
 
