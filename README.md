@@ -293,5 +293,9 @@ npm run preview   # serve o build de produção localmente
 - **Pokémon** — [PokéAPI sprites](https://github.com/PokeAPI/sprites)
   (arte oficial e, como fallback, o sprite pixelado).
 - **Ícones de tipo** — [terastal.net — Type Symbols](https://terastal.net/type-symbols)
-  (coluna "New Symbol"), salvos localmente em `frontend/src/assets/type-symbols/`.
+  (coluna "New Symbol"). Os arquivos baixados ficam em
+  `frontend/src/assets/type-symbols/original/`. A interface usa a versão
+  editada de `frontend/src/assets/type-symbols/simbolo/`, só com o símbolo e
+  sem o quadrado colorido de fundo, aplicada como máscara (`mask-image`) para
+  assumir a cor do texto.
 - **Treinadores** — [Pokémon Showdown — Trainer sprites](https://play.pokemonshowdown.com/sprites/trainers/).

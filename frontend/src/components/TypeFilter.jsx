@@ -1,4 +1,5 @@
-import { getTypeColor, getTypeIcon } from '../utils/pokemonHelpers';
+import { getTypeColor } from '../utils/pokemonHelpers';
+import TypeIcon from './TypeIcon';
 
 const BTN =
   'inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-[7px] text-[0.82rem] font-bold transition duration-150 hover:-translate-y-0.5 hover:shadow-card';
@@ -35,15 +36,7 @@ function TypeFilter({ types, selectedType, onSelectType }) {
             }
             onClick={() => onSelectType(type.name)}
           >
-            {getTypeIcon(type.name) && (
-              <img
-                src={getTypeIcon(type.name)}
-                alt=""
-                aria-hidden="true"
-                loading="lazy"
-                className="h-4 w-4 object-contain"
-              />
-            )}
+            <TypeIcon type={type.name} className="size-[1.15rem]" />
             {type.name}
           </button>
         );

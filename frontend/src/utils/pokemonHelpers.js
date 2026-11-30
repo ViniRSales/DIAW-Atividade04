@@ -28,12 +28,17 @@ export function getTypeColor(typeName) {
   return TYPE_COLORS[typeName] || '#777';
 }
 
-// Ícones locais dos tipos ("New Symbol"). O Vite resolve a URL final de cada
-// arquivo em tempo de build. Chave: nome do arquivo (ex.: "fire.png").
-const TYPE_ICON_MODULES = import.meta.glob('../assets/type-symbols/*.png', {
-  eager: true,
-  import: 'default',
-});
+// Ícones locais dos tipos ("New Symbol"). Há duas pastas:
+// - type-symbols/original/: arquivos baixados (símbolo sobre quadrado colorido),
+//   guardados só como referência; não entram no build.
+// - type-symbols/simbolo/: versão editada, só o símbolo com fundo transparente,
+//   usada como máscara pelo componente TypeIcon.
+// O Vite resolve a URL final de cada arquivo em tempo de build.
+const TYPE_ICON_DIR = '../assets/type-symbols/simbolo';
+const TYPE_ICON_MODULES = import.meta.glob(
+  '../assets/type-symbols/simbolo/*.png',
+  { eager: true, import: 'default' },
+);
 
 // Mapa nome do tipo (como vem no JSON) -> arquivo do ícone.
 const TYPE_ICON_FILES = {
@@ -58,12 +63,11 @@ const TYPE_ICON_FILES = {
 };
 
 // Retorna a URL do ícone ("New Symbol") de um tipo, ou null se não houver.
-// Fonte dos ícones: terastal.net (coluna "New Symbol"), salvos em
-// src/assets/type-symbols.
+// Fonte dos ícones: terastal.net (coluna "New Symbol").
 export function getTypeIcon(typeName) {
   const file = TYPE_ICON_FILES[typeName];
   if (!file) return null;
-  return TYPE_ICON_MODULES[`../assets/type-symbols/${file}`] || null;
+  return TYPE_ICON_MODULES[`${TYPE_ICON_DIR}/${file}`] || null;
 }
 
 // Monta a URL da imagem (sprite oficial) do Pokémon a partir do ID.

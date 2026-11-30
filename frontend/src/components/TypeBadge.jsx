@@ -1,4 +1,5 @@
-import { getTypeColor, getTypeIcon } from '../utils/pokemonHelpers';
+import { getTypeColor } from '../utils/pokemonHelpers';
+import TypeIcon from './TypeIcon';
 
 // Tamanhos disponíveis para a etiqueta.
 const SIZES = {
@@ -9,29 +10,19 @@ const SIZES = {
 
 // Tamanho do ícone do tipo para cada tamanho de etiqueta.
 const ICON_SIZES = {
-  sm: 'h-3 w-3',
-  md: 'h-4 w-4',
-  lg: 'h-5 w-5',
+  sm: 'size-3.5',
+  md: 'size-[1.1rem]',
+  lg: 'size-[1.35rem]',
 };
 
 // Etiqueta colorida que representa um tipo de Pokémon.
 function TypeBadge({ type, size = 'md' }) {
-  const icon = getTypeIcon(type);
-
   return (
     <span
       className={`inline-flex items-center justify-center rounded-full font-bold tracking-[0.4px] text-white [text-shadow:0_1px_1px_rgba(0,0,0,0.25)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.15)] ${SIZES[size]}`}
       style={{ backgroundColor: getTypeColor(type) }}
     >
-      {icon && (
-        <img
-          src={icon}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          className={`${ICON_SIZES[size]} object-contain drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)]`}
-        />
-      )}
+      <TypeIcon type={type} className={ICON_SIZES[size]} />
       {type}
     </span>
   );
