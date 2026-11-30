@@ -8,7 +8,7 @@ primeira geração, visualizar seus atributos em detalhe e consultar os
 **treinadores** e os Pokémon relacionados a cada um.
 
 Todos os dados são carregados a partir do arquivo local
-[`src/data/pokedex-data.json`](src/data/pokedex-data.json). Nenhum banco de dados
+[`frontend/src/data/pokedex-data.json`](frontend/src/data/pokedex-data.json). Nenhum banco de dados
 é necessário.
 
 ---
@@ -69,7 +69,8 @@ Todos os dados são carregados a partir do arquivo local
 Pré-requisito: **Node.js 18+** instalado.
 
 ```bash
-# 1. Instalar as dependências
+# 1. Entrar na pasta do frontend e instalar as dependências
+cd frontend
 npm install
 
 # 2. Rodar a aplicação em modo de desenvolvimento
@@ -82,7 +83,7 @@ Em seguida, abra o endereço indicado no terminal (por padrão):
 http://localhost:5173/
 ```
 
-### Outros comandos
+### Outros comandos (dentro de `frontend/`)
 
 ```bash
 npm run build     # gera a versão de produção na pasta dist/
@@ -94,42 +95,43 @@ npm run preview   # serve localmente a versão de produção
 ## 📁 Organização do projeto
 
 ```text
-pokedex-react/
-├── public/
-│   └── pokeball.svg            # favicon / ícone usado na interface
+pokedex/
+├── frontend/                       # ⚛️ React + Vite (Atividade 03)
+│   ├── public/
+│   │   └── pokeball.svg            # favicon / ícone usado na interface
+│   │
+│   ├── src/
+│   │   ├── assets/type-symbols/    # ícones locais dos tipos
+│   │   ├── components/             # componentes React
+│   │   │   ├── Header.jsx
+│   │   │   ├── SearchBar.jsx
+│   │   │   ├── TypeFilter.jsx
+│   │   │   ├── Controls.jsx
+│   │   │   ├── PokemonList.jsx
+│   │   │   ├── PokemonCard.jsx
+│   │   │   ├── PokemonDetails.jsx
+│   │   │   ├── EvolutionTree.jsx
+│   │   │   ├── TrainerList.jsx
+│   │   │   ├── TrainerCard.jsx
+│   │   │   ├── StatBar.jsx
+│   │   │   └── TypeBadge.jsx
+│   │   │
+│   │   ├── data/
+│   │   │   ├── pokedex-data.json   # 🔑 dados da aplicação (Pokémon, tipos, treinadores)
+│   │   │   └── evolutions.js       # relações de evolução
+│   │   │
+│   │   ├── styles/                 # estilos globais, tokens e temas claro/escuro
+│   │   ├── utils/
+│   │   │   └── pokemonHelpers.js   # cores por tipo, imagens, atributos, formatação
+│   │   │
+│   │   ├── App.jsx                 # componente raiz (estado e composição das telas)
+│   │   └── main.jsx                # ponto de entrada do React
+│   │
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
 │
-├── src/
-│   ├── components/             # componentes React
-│   │   ├── Header.jsx
-│   │   ├── SearchBar.jsx
-│   │   ├── TypeFilter.jsx
-│   │   ├── Controls.jsx
-│   │   ├── PokemonList.jsx
-│   │   ├── PokemonCard.jsx
-│   │   ├── PokemonDetails.jsx
-│   │   ├── TrainerList.jsx
-│   │   ├── TrainerCard.jsx
-│   │   ├── StatBar.jsx
-│   │   └── TypeBadge.jsx
-│   │
-│   ├── css/                    # estilos de cada componente
-│   │   ├── App.css
-│   │   ├── Header.css
-│   │   ├── ...
-│   │
-│   ├── data/
-│   │   └── pokedex-data.json   # 🔑 dados da aplicação (Pokémon, tipos, treinadores)
-│   │
-│   ├── utils/
-│   │   └── pokemonHelpers.js   # cores por tipo, imagens, atributos, formatação
-│   │
-│   ├── App.jsx                 # componente raiz (estado e composição das telas)
-│   ├── main.jsx                # ponto de entrada do React
-│   └── index.css               # estilos globais e variáveis de tema
-│
-├── index.html
-├── package.json
-├── vite.config.js
+├── Script_Pokedex.sql              # 🗄️ fonte dos dados para popular o MongoDB
 └── README.md
 ```
 
@@ -140,7 +142,7 @@ pokedex-react/
 Os dados utilizados pela aplicação ficam em:
 
 ```
-src/data/pokedex-data.json
+frontend/src/data/pokedex-data.json
 ```
 
 O arquivo contém três coleções:
@@ -174,7 +176,7 @@ usando o número de cada Pokémon:
 ## 🧬 Ícones de tipo
 
 Os ícones ("New Symbol") exibidos ao lado dos tipos (nos cards, no filtro e nos
-detalhes) são imagens locais, armazenadas em `src/assets/type-symbols/`. Por
+detalhes) são imagens locais, armazenadas em `frontend/src/assets/type-symbols/`. Por
 serem locais, aparecem mesmo sem acesso à internet.
 
 **Fonte dos ícones:** [terastal.net — Type Symbols](https://terastal.net/type-symbols)

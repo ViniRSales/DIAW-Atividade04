@@ -69,10 +69,11 @@ function Controls({
 
       <div className="ml-auto flex items-center gap-2 max-[600px]:ml-0">
         <button
-          className={`${PILL} ${onlyFavorites
+          className={`${PILL} ${
+            onlyFavorites
               ? 'border-star bg-star text-[#1b1d29]'
               : 'border-line bg-surface'
-            }`}
+          }`}
           onClick={onToggleFavorites}
         >
           ★ Favoritos ({favoritesCount})

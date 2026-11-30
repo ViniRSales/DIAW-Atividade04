@@ -1,0 +1,15 @@
+# Todos os arquivos de texto usam LF, independentemente do sistema
+# operacional ou da configuração core.autocrlf de cada integrante.
+* text=auto eol=lf
+
+# Scripts do Windows precisam de CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Arquivos binários: nunca converter.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.jar binary
