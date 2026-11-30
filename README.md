@@ -1,15 +1,20 @@
-# 🎮 Pokédex — React + Vite
+# 🎮 Pokédex — Full Stack (React + Spring Boot + MongoDB)
 
-Pokédex interativa desenvolvida com **React + Vite** para a **Atividade 03** da
-disciplina de Desenvolvimento e Integração de Aplicações Web.
+Pokédex interativa desenvolvida para a disciplina de **Desenvolvimento e
+Integração de Aplicações Web**.
 
-A aplicação permite **listar, pesquisar, filtrar e explorar** os 151 Pokémon da
-primeira geração, visualizar seus atributos em detalhe e consultar os
-**treinadores** e os Pokémon relacionados a cada um.
+Na **Atividade 03** a Pokédex era um frontend em **React + Vite** que lia os
+dados de um arquivo `pokedex-data.json`. Na **Atividade 04** esse arquivo foi
+substituído por uma **API REST** em **Spring Boot**, com os dados persistidos em
+**MongoDB** e carregados a partir do `Script_Pokedex.sql`.
 
-Todos os dados são carregados a partir do arquivo local
-[`frontend/src/data/pokedex-data.json`](frontend/src/data/pokedex-data.json). Nenhum banco de dados
-é necessário.
+```text
+Script_Pokedex.sql  →  MongoDB  →  Spring Boot REST API  →  React + Vite
+```
+
+A interface da Atividade 03 (listagem, pesquisa, filtro por tipo, detalhes,
+atributos e treinadores) continua funcionando e ganhou **cadastro, edição e
+exclusão** de Pokémon, com as alterações persistidas no banco pela API.
 
 ---
 
@@ -22,180 +27,238 @@ Todos os dados são carregados a partir do arquivo local
 
 ---
 
-## ✨ Funcionalidades
+## 🏗️ Arquitetura
 
-### Requisitos obrigatórios
+```text
+pokedex/
+├── frontend/              # ⚛️ React + Vite (consome a API)
+├── backend/               # ☕ Spring Boot + Spring Data MongoDB
+├── Script_Pokedex.sql     # 🗄️ fonte dos dados (carga inicial)
+└── README.md
+```
 
-- 🐾 **Listagem da Pokédex** com cards exibindo número, nome, tipos e todos os
-  atributos (HP, Ataque, Defesa, Ataque Especial, Defesa Especial e Velocidade).
-- 🔎 **Pesquisa** por **nome** ou **número/ID**, atualizada conforme o usuário digita.
-- 🧬 **Filtro por tipo**, com botões coloridos gerados a partir dos tipos do JSON.
-- 📄 **Detalhes do Pokémon** em um **modal**, com atributos exibidos em **barras de
-  progresso**, soma total dos atributos e os treinadores que possuem o Pokémon.
-- 🧑‍🚀 **Seção de Treinadores** mostrando nome, quantidade de insígnias e os
-  Pokémon relacionados a cada treinador.
-- ⚠️ **Tratamento de lista vazia**: mensagem amigável quando nenhum Pokémon é
-  encontrado.
-- 📱 **Interface responsiva** (desktop, tablet e smartphone) com identidade visual
-  própria.
-
-### Funcionalidades extras (desafios opcionais)
-
-- ⭐ **Favoritos** — marque Pokémon como favoritos e filtre apenas por eles.
-- 📊 **Ordenação** — por número, nome, qualquer atributo ou total, em ordem
-  crescente ou decrescente.
-- 🎲 **Pokémon aleatório** — abre um Pokémon escolhido ao acaso.
-- 🌙 **Dark mode** — alternância entre tema claro e escuro.
-- 💫 **Animações e efeitos de hover** nos cards, modal e botões.
+- **Frontend** (`frontend/`): React + Vite. Busca os dados na API pelo serviço
+  `src/services/pokemonApi.js`. Um **adaptador** converte o documento "plano"
+  da API para o formato que os componentes já usavam, evitando reescrevê-los.
+- **Backend** (`backend/`): Spring Boot em camadas
+  **Model → Repository → Service → Controller**, com tratamento de erros
+  centralizado (`@RestControllerAdvice`) e validação do corpo com `@Valid`.
+- **Banco** (MongoDB): três coleções — `pokemons`, `types` e `trainers`.
+- **Carga inicial**: na primeira execução, um `DataSeeder` lê o
+  `Script_Pokedex.sql`, interpreta os `INSERT`, junta as tabelas de relação e
+  popula as coleções **apenas se estiverem vazias**. O SQL é, de fato, a fonte
+  dos dados.
 
 ---
 
-## ⚛️ Conceitos de React aplicados
+## 🗄️ Modelagem dos dados (MongoDB)
 
-- Componentes funcionais e **componentização** (`Header`, `SearchBar`,
-  `TypeFilter`, `Controls`, `PokemonList`, `PokemonCard`, `PokemonDetails`,
-  `TrainerList`, `TrainerCard`, `StatBar`, `TypeBadge`).
-- **Props** para comunicação entre componentes.
-- **`useState`** para pesquisa, filtros, tema, favoritos e seleção.
-- **`useEffect`** para aplicar o tema e tratar a tecla `ESC` no modal.
-- **Renderização de listas** com `map()`.
-- **Eventos** (clique, digitação, teclado).
-- **Estados derivados** para filtrar e ordenar a lista a partir dos dados brutos.
+O `Script_Pokedex.sql` é relacional (tabelas e tabelas de relação). No MongoDB
+ele foi adaptado para documentos:
+
+### Coleção `pokemons`
+
+Junta `Pokemon`, `Rel_Pokemon_Type` e `Types`. Os atributos ficam no próprio
+documento e os tipos são **embutidos pelo nome**, como no exemplo do enunciado:
+
+```json
+{
+  "_id": 25,
+  "name": "Pikachu",
+  "hp": 35,
+  "attack": 55,
+  "defense": 40,
+  "specialAttack": 50,
+  "specialDefense": 50,
+  "speed": 90,
+  "types": ["Electric"]
+}
+```
+
+O `_id` é o próprio número da Pokédex.
+
+### Coleção `types`
+
+Catálogo de tipos (tabela `Types`), usado no filtro e no formulário:
+
+```json
+{ "_id": 5, "name": "Electric" }
+```
+
+### Coleção `trainers`
+
+Junta `Trainers` e `Rel_Trainer_Pokemon`. A relação com os Pokémon é guardada
+**por referência** (`pokemonIds`), não embutida, porque o mesmo Pokémon pertence
+a vários treinadores e pode ser editado pela API:
+
+```json
+{ "_id": 1, "name": "Ash", "badges": 9, "pokemonIds": [25, 3, 6, 9, 131, 143] }
+```
+
+> **Decisões de modelagem:** tipos **embutidos** nos Pokémon (leitura simples,
+> poucos tipos, raramente mudam) e treinadores **por referência** aos Pokémon
+> (evita duplicar e desatualizar dados quando um Pokémon é editado). Ao excluir
+> um Pokémon, a API também o remove das listas dos treinadores.
+>
+> **Detalhe:** o Spring grava um campo técnico `_class` nos documentos. Ele
+> aparece no MongoDB Compass, mas **não** é devolvido pela API.
+
+---
+
+## 🌐 API REST
+
+Base: `http://localhost:8080/api`
+
+| Método | Endpoint              | Descrição                                        |
+| ------ | --------------------- | ------------------------------------------------ |
+| GET    | `/pokemons`           | Lista todos os Pokémon                           |
+| GET    | `/pokemons?name=pika` | Filtra por trecho do nome                        |
+| GET    | `/pokemons?type=Fire` | Filtra por tipo (pode combinar com `name`)       |
+| GET    | `/pokemons/{id}`      | Busca um Pokémon pelo ID                         |
+| POST   | `/pokemons`           | Cadastra um Pokémon → `201` + cabeçalho Location |
+| PUT    | `/pokemons/{id}`      | Atualiza um Pokémon → `200`                      |
+| DELETE | `/pokemons/{id}`      | Remove um Pokémon → `204`                        |
+| GET    | `/types`              | Lista os tipos (filtro e formulário)             |
+| GET    | `/trainers`           | Lista os treinadores                             |
+| GET    | `/trainers/{id}`      | Busca um treinador pelo ID                       |
+
+**Regras e respostas de erro:**
+
+- `POST` com ID já existente → **409 Conflict**.
+- `PUT`/`DELETE` com ID inexistente → **404 Not Found**.
+- Corpo inválido (`@Valid`) → **400 Bad Request** com um mapa `errors` por campo.
+- Erros seguem o formato **Problem Details** (RFC 9457):
+  `{ "title", "detail", "status", "instance", "errors": { ... } }`.
+
+**Testando a API:** o arquivo [`backend/api-requests.http`](backend/api-requests.http)
+traz requisições prontas (IntelliJ IDEA nativo ou VS Code com a extensão
+_REST Client_). Também funciona com Postman, Insomnia ou Thunder Client.
+
+---
+
+## 🔐 Configuração do MongoDB
+
+As credenciais **nunca** são versionadas. A conexão vem da variável de ambiente
+`MONGODB_URI` (lida de variáveis do sistema ou de um arquivo `backend/.env`, que
+está no `.gitignore`). Copie o exemplo e preencha:
+
+```bash
+cd backend
+cp .env.example .env   # no Windows (PowerShell): Copy-Item .env.example .env
+```
+
+### Opção 1 — MongoDB Atlas (recomendado)
+
+1. Crie uma conta e um **cluster gratuito (free tier)** em
+   [mongodb.com/atlas](https://www.mongodb.com/atlas).
+2. Em **Database Access**, crie um usuário e senha.
+3. Em **Network Access**, libere o seu IP (ou `0.0.0.0/0` para testes).
+4. Em **Database → Connect → Drivers**, copie a connection string e coloque no
+   `backend/.env`:
+
+```properties
+MONGODB_URI=mongodb+srv://<usuario>:<senha>@<cluster>.mongodb.net/?retryWrites=true&w=majority
+MONGODB_DATABASE=pokedex
+```
+
+### Opção 2 — MongoDB local via Docker
+
+```bash
+docker run -d --name pokedex-mongo -p 27017:27017 mongo:8
+```
+
+```properties
+MONGODB_URI=mongodb://localhost:27017
+MONGODB_DATABASE=pokedex
+```
+
+> **Restaurar os dados originais:** apague a coleção (ou o banco) no MongoDB e
+> reinicie a API. Como as coleções ficam vazias, o `DataSeeder` recarrega tudo a
+> partir do `Script_Pokedex.sql`.
 
 ---
 
 ## 🚀 Como executar
 
-Pré-requisito: **Node.js 18+** instalado.
+Suba primeiro o **backend** e depois o **frontend**.
+
+### 1. Backend (Spring Boot)
+
+Pré-requisitos: **Java 17+** e um **MongoDB** acessível (Atlas ou Docker, veja
+acima). O Maven Wrapper (`mvnw`) já acompanha o projeto.
 
 ```bash
-# 1. Entrar na pasta do frontend e instalar as dependências
+cd backend
+./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
+```
+
+A API sobe em `http://localhost:8080`. A **carga inicial é automática** na
+primeira execução (banco vazio).
+
+### 2. Frontend (React + Vite)
+
+Pré-requisito: **Node.js 18+**.
+
+```bash
 cd frontend
 npm install
-
-# 2. Rodar a aplicação em modo de desenvolvimento
 npm run dev
 ```
 
-Em seguida, abra o endereço indicado no terminal (por padrão):
+Abra o endereço indicado no terminal (por padrão `http://localhost:5173/`).
 
-```
-http://localhost:5173/
-```
+**Como o frontend encontra a API:** em desenvolvimento, o Vite tem um **proxy**
+de `/api` para `http://localhost:8080` (veja `vite.config.js`), então não é
+preciso configurar nada. Para apontar para outro backend (ex.: em produção),
+defina `VITE_API_URL` em `frontend/.env` (veja `frontend/.env.example`).
 
-### Outros comandos (dentro de `frontend/`)
+### Outros comandos do frontend
 
 ```bash
-npm run build     # gera a versão de produção na pasta dist/
-npm run preview   # serve localmente a versão de produção
+npm run build     # build de produção (pasta dist/)
+npm run preview   # serve o build de produção localmente
 ```
 
 ---
 
-## 📁 Organização do projeto
+## ✨ Funcionalidades
 
-```text
-pokedex/
-├── frontend/                       # ⚛️ React + Vite (Atividade 03)
-│   ├── public/
-│   │   └── pokeball.svg            # favicon / ícone usado na interface
-│   │
-│   ├── src/
-│   │   ├── assets/type-symbols/    # ícones locais dos tipos
-│   │   ├── components/             # componentes React
-│   │   │   ├── Header.jsx
-│   │   │   ├── SearchBar.jsx
-│   │   │   ├── TypeFilter.jsx
-│   │   │   ├── Controls.jsx
-│   │   │   ├── PokemonList.jsx
-│   │   │   ├── PokemonCard.jsx
-│   │   │   ├── PokemonDetails.jsx
-│   │   │   ├── EvolutionTree.jsx
-│   │   │   ├── TrainerList.jsx
-│   │   │   ├── TrainerCard.jsx
-│   │   │   ├── StatBar.jsx
-│   │   │   └── TypeBadge.jsx
-│   │   │
-│   │   ├── data/
-│   │   │   ├── pokedex-data.json   # 🔑 dados da aplicação (Pokémon, tipos, treinadores)
-│   │   │   └── evolutions.js       # relações de evolução
-│   │   │
-│   │   ├── styles/                 # estilos globais, tokens e temas claro/escuro
-│   │   ├── utils/
-│   │   │   └── pokemonHelpers.js   # cores por tipo, imagens, atributos, formatação
-│   │   │
-│   │   ├── App.jsx                 # componente raiz (estado e composição das telas)
-│   │   └── main.jsx                # ponto de entrada do React
-│   │
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-│
-├── Script_Pokedex.sql              # 🗄️ fonte dos dados para popular o MongoDB
-└── README.md
-```
+### Pokédex (Atividade 03, agora via API)
+
+- 🐾 Listagem com número, nome, tipos e atributos.
+- 🔎 Pesquisa por **nome** ou **número/ID** (feita no React).
+- 🧬 Filtro por tipo (botões alimentados por `GET /api/types`).
+- 📄 Detalhes do Pokémon com atributos em barras, total e treinadores que o possuem.
+- 🧑‍🚀 Seção de Treinadores (`GET /api/trainers`), com insígnias e Pokémon relacionados.
+- ⭐ Favoritos, 📊 ordenação, 🎲 aleatório e 🌙 tema claro/escuro.
+- ⏳ Estados de **carregando** e de **erro** (com botão de tentar novamente).
+
+### Cadastro, edição e exclusão (Atividade 04)
+
+- ➕ Botão **"Novo Pokémon"** abre um formulário (modal) com ID, nome, os 6
+  atributos e seleção de **1 ou 2 tipos**.
+- ✏️ Botão **"Editar"** nos detalhes reaproveita o mesmo formulário (o ID não muda).
+- 🗑️ Botão **"Excluir"** nos detalhes, com **confirmação** antes de apagar.
+- Após cada operação, a lista é recarregada a partir da API.
+- As mensagens de validação do backend são exibidas por campo no formulário.
+
+> Pokémon com ID acima de 151 não têm arte na PokéAPI e caem no sprite de
+> fallback.
 
 ---
 
-## 📊 Onde estão os dados
+## 🧰 Tecnologias
 
-Os dados utilizados pela aplicação ficam em:
-
-```
-frontend/src/data/pokedex-data.json
-```
-
-O arquivo contém três coleções:
-
-- **`types`** — lista de tipos de Pokémon (`id`, `name`).
-- **`pokemon`** — lista de Pokémon com `id`, `name`, `stats`
-  (`hp`, `attack`, `defense`, `specialAttack`, `specialDefense`, `speed`) e `types`.
-- **`trainers`** — lista de treinadores com `id`, `name`, `badges` (insígnias) e
-  `pokemonIds` (relação com os Pokémon).
+**Frontend:** React 18, Vite 5, Tailwind CSS 4.
+**Backend:** Java 17, Spring Boot 3, Spring Web, Spring Data MongoDB, Bean Validation.
+**Banco:** MongoDB (Atlas ou local via Docker).
 
 ---
 
-## 🖼️ Imagens dos Pokémon
+## 🖼️ Créditos de imagens
 
-As imagens são carregadas dinamicamente a partir da **[PokéAPI](https://pokeapi.co/)**,
-usando o número de cada Pokémon:
-
-- Arte oficial:
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{id}.png`
-- Sprite (fallback):
-  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png`
-
-> A utilização da PokéAPI é apenas para complementar as imagens. A Pokédex
-> continua funcionando com os dados do arquivo `pokedex-data.json`, mesmo sem
-> acesso à internet (nesse caso, apenas as imagens não serão exibidas).
-
-**Fonte das imagens:** [PokéAPI / PokeAPI sprites](https://github.com/PokeAPI/sprites)
-
----
-
-## 🧬 Ícones de tipo
-
-Os ícones ("New Symbol") exibidos ao lado dos tipos (nos cards, no filtro e nos
-detalhes) são imagens locais, armazenadas em `frontend/src/assets/type-symbols/`. Por
-serem locais, aparecem mesmo sem acesso à internet.
-
-**Fonte dos ícones:** [terastal.net — Type Symbols](https://terastal.net/type-symbols)
-(coluna "New Symbol").
-
----
-
-## 🧑‍🚀 Imagens dos treinadores
-
-Cada treinador exibe sua imagem (sprite) carregada a partir do **Pokémon
-Showdown**, priorizando os sprites da 1ª geração para combinar com a Pokédex de
-Kanto. Se a imagem não carregar, o card recai para um ícone padrão.
-
-**Fonte dos sprites:** [Pokémon Showdown — Trainer sprites](https://play.pokemonshowdown.com/sprites/trainers/)
-
----
-
-## 🛠️ Tecnologias
-
-- [React 18](https://react.dev/)
-- [Vite 5](https://vite.dev/)
-- CSS puro (variáveis CSS para temas claro/escuro e responsividade)
+- **Pokémon** — [PokéAPI sprites](https://github.com/PokeAPI/sprites)
+  (arte oficial e, como fallback, o sprite pixelado).
+- **Ícones de tipo** — [terastal.net — Type Symbols](https://terastal.net/type-symbols)
+  (coluna "New Symbol"), salvos localmente em `frontend/src/assets/type-symbols/`.
+- **Treinadores** — [Pokémon Showdown — Trainer sprites](https://play.pokemonshowdown.com/sprites/trainers/).
