@@ -4,7 +4,7 @@ const BTN =
   'inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-[7px] text-[0.82rem] font-bold transition duration-150 hover:-translate-y-0.5 hover:shadow-card';
 
 // Filtro por tipo de Pokémon, renderizado como botões.
-// Os tipos vêm do arquivo pokedex-data.json (prop `types`).
+// Os tipos vêm da API (GET /api/types), recebidos pela prop `types`.
 function TypeFilter({ types, selectedType, onSelectType }) {
   return (
     <div className="flex flex-wrap gap-2">

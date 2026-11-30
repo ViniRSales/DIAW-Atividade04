@@ -24,6 +24,7 @@ function Controls({
   onToggleFavorites,
   favoritesCount,
   onRandom,
+  onNewPokemon,
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 max-[600px]:justify-center">
@@ -78,11 +79,14 @@ function Controls({
         >
           ★ Favoritos ({favoritesCount})
         </button>
+        <button className={`${PILL} border-line bg-surface`} onClick={onRandom}>
+          🎲 Aleatório
+        </button>
         <button
           className={`${PILL} border-transparent bg-linear-135 from-accent to-accent-2 text-white`}
-          onClick={onRandom}
+          onClick={onNewPokemon}
         >
-          🎲 Aleatório
+          ＋ Novo Pokémon
         </button>
       </div>
     </div>

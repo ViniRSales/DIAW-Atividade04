@@ -1,6 +1,6 @@
 // Relações de evolução da primeira geração (151 Pokémon).
 // Cada item é [id de origem, id da evolução, condição exibida na árvore].
-// O arquivo pokedex-data.json não traz evoluções, por isso ficam aqui.
+// A API não expõe evoluções, por isso as relações ficam aqui.
 export const EVOLUTION_EDGES = [
   [1, 2, 'Nv. 16'],
   [2, 3, 'Nv. 32'],

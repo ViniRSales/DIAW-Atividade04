@@ -78,6 +78,8 @@ function PokemonDetails({
   trainers = [],
   isFavorite,
   onToggleFavorite,
+  onEdit,
+  onDelete,
 }) {
   const [imgError, setImgError] = useState(false);
 
@@ -109,12 +111,35 @@ function PokemonDetails({
 
   return (
     <section style={{ '--accent-type': accent }}>
-      <button
-        className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-[0.9rem] font-bold transition duration-150 hover:-translate-x-0.5 hover:shadow-card"
-        onClick={onBack}
-      >
-        <span aria-hidden="true">←</span> Voltar
-      </button>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <button
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-[0.9rem] font-bold transition duration-150 hover:-translate-x-0.5 hover:shadow-card"
+          onClick={onBack}
+        >
+          <span aria-hidden="true">←</span> Voltar
+        </button>
+
+        {(onEdit || onDelete) && (
+          <div className="flex items-center gap-2">
+            {onEdit && (
+              <button
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-[0.9rem] font-bold transition duration-150 hover:-translate-y-0.5 hover:shadow-card"
+                onClick={() => onEdit(pokemon)}
+              >
+                ✏️ Editar
+              </button>
+            )}
+            {onDelete && (
+              <button
+                className="inline-flex items-center gap-2 rounded-full border border-[#e0564855] bg-[#e0564815] px-4 py-2 text-[0.9rem] font-bold text-[#e05648] transition duration-150 hover:-translate-y-0.5 hover:shadow-card"
+                onClick={() => onDelete(pokemon)}
+              >
+                🗑️ Excluir
+              </button>
+            )}
+          </div>
+        )}
+      </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
         {/* Coluna 1: foto */}
