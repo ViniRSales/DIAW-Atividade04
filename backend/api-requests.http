@@ -1,0 +1,98 @@
+### Requisições de teste da API da Pokédex
+### Uso: IntelliJ IDEA (nativo) ou VS Code com a extensão "REST Client"
+### (clique em "Send Request" acima de cada requisição).
+### Suba o backend antes: ./mvnw spring-boot:run
+
+@baseUrl = http://localhost:8080/api
+
+### Lista todos os Pokémon (ordenados pelo número)
+GET {{baseUrl}}/pokemons
+
+### Busca por trecho do nome (sem diferenciar maiúsculas)
+GET {{baseUrl}}/pokemons?name=pika
+
+### Filtra por tipo
+GET {{baseUrl}}/pokemons?type=Dragon
+
+### Combina nome e tipo
+GET {{baseUrl}}/pokemons?name=dra&type=Flying
+
+### Busca um Pokémon pelo ID
+GET {{baseUrl}}/pokemons/25
+
+### ID inexistente → 404
+GET {{baseUrl}}/pokemons/999
+
+### Cadastra um Pokémon → 201 + cabeçalho Location
+POST {{baseUrl}}/pokemons
+Content-Type: application/json
+
+{
+  "id": 152,
+  "name": "Chikorita",
+  "hp": 45,
+  "attack": 49,
+  "defense": 65,
+  "specialAttack": 49,
+  "specialDefense": 65,
+  "speed": 45,
+  "types": ["Grass"]
+}
+
+### Cadastro com ID já existente → 409
+POST {{baseUrl}}/pokemons
+Content-Type: application/json
+
+{
+  "id": 25,
+  "name": "Pikachu",
+  "hp": 35,
+  "attack": 55,
+  "defense": 30,
+  "specialAttack": 50,
+  "specialDefense": 40,
+  "speed": 90,
+  "types": ["Electric"]
+}
+
+### Cadastro inválido → 400 com "errors" por campo
+POST {{baseUrl}}/pokemons
+Content-Type: application/json
+
+{
+  "id": 153,
+  "name": "",
+  "hp": 300,
+  "attack": 49,
+  "defense": 65,
+  "specialAttack": 49,
+  "specialDefense": 65,
+  "types": ["Fire", "Water", "Grass"]
+}
+
+### Atualiza um Pokémon (o ID vem da URL e não pode ser alterado)
+PUT {{baseUrl}}/pokemons/152
+Content-Type: application/json
+
+{
+  "name": "Chikorita",
+  "hp": 45,
+  "attack": 49,
+  "defense": 65,
+  "specialAttack": 49,
+  "specialDefense": 65,
+  "speed": 60,
+  "types": ["Grass"]
+}
+
+### Remove um Pokémon → 204 (também sai da lista dos treinadores)
+DELETE {{baseUrl}}/pokemons/152
+
+### Lista os tipos
+GET {{baseUrl}}/types
+
+### Lista os treinadores
+GET {{baseUrl}}/trainers
+
+### Busca um treinador pelo ID
+GET {{baseUrl}}/trainers/1
